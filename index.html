@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tasks - Focus on What Matters</title>
     <meta name="description" content="A beautiful and intuitive minimal todo list application.">
-    <link rel="stylesheet" href="index.css">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:title" content="Tasks - Focus on What Matters">
+    <meta property="og:description" content="A minimal, responsive todo list app with local task persistence.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="./index.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
     <main class="app-container">
@@ -49,6 +56,9 @@
             </div>
         </div>
     </main>
-    <script src="app.js"></script>
+    <noscript>
+        <p style="text-align:center;color:#f8fafc;padding:1rem;">Please enable JavaScript to use this todo list app.</p>
+    </noscript>
+    <script src="./app.js"></script>
 </body>
 </html>

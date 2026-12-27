@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const emptyState = document.getElementById('empty-state');
     const dateDisplay = document.getElementById('date-display');
 
-    let todos = JSON.parse(localStorage.getItem('todos')) || [];
+    let todos = loadTodos();
+    const removingIds = new Set();
     let currentFilter = 'all';
 
     // Set today's date
@@ -22,9 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = todoInput.value.trim();
         if (text) {
             addTodo(text);
-            todoInput.value = '';
-            todoInput.focus();
         }
+        todoInput.value = '';
+        todoInput.focus();
     });
 
     filterBtns.forEach(btn => {
@@ -36,9 +37,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    function loadTodos() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem('todos'));
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function generateId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            return crypto.randomUUID();
+        }
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
     function addTodo(text) {
         const todo = {
-            id: Date.now().toString(),
+            id: generateId(),
             text,
             completed: false
         };
@@ -47,19 +64,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function toggleTodo(id) {
-        todos = todos.map(todo => 
+        todos = todos.map(todo =>
             todo.id === id ? { ...todo, completed: !todo.completed } : todo
         );
         saveAndRender();
     }
 
     function deleteTodo(id) {
+        removingIds.delete(id);
         todos = todos.filter(todo => todo.id !== id);
         saveAndRender();
     }
 
     function saveAndRender() {
-        localStorage.setItem('todos', JSON.stringify(todos));
+        try {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        } catch {
+            // Ignore storage quota or privacy mode errors
+        }
         renderTodos();
     }
 
@@ -86,22 +108,28 @@ document.addEventListener('DOMContentLoaded', () => {
             
             filteredTodos.forEach(todo => {
                 const li = document.createElement('li');
-                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
-                
+                const isRemoving = removingIds.has(todo.id);
+                li.className = `todo-item${todo.completed ? ' completed' : ''}${isRemoving ? ' removing' : ''}`;
+
                 li.innerHTML = `
                     <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} title="Mark as ${todo.completed ? 'active' : 'completed'}">
                     <span class="todo-text">${escapeHTML(todo.text)}</span>
-                    <button class="delete-btn" title="Delete task">
-                        <i class="fas fa-trash-alt"></i>
+                    <button type="button" class="delete-btn" title="Delete task" ${isRemoving ? 'disabled' : ''}>
+                        <i class="fas fa-trash-alt" aria-hidden="true"></i>
                     </button>
                 `;
 
                 const checkbox = li.querySelector('.todo-checkbox');
+                checkbox.setAttribute('aria-label', `Mark "${todo.text}" as ${todo.completed ? 'active' : 'completed'}`);
                 checkbox.addEventListener('change', () => toggleTodo(todo.id));
 
                 const deleteBtn = li.querySelector('.delete-btn');
+                deleteBtn.setAttribute('aria-label', `Delete "${todo.text}"`);
                 deleteBtn.addEventListener('click', () => {
-                    li.style.animation = 'slideIn 0.3s ease reverse forwards';
+                    if (removingIds.has(todo.id)) return;
+                    removingIds.add(todo.id);
+                    deleteBtn.disabled = true;
+                    li.classList.add('removing');
                     setTimeout(() => deleteTodo(todo.id), 300);
                 });
 
